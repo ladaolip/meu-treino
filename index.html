@@ -100,16 +100,42 @@
         Adicionar Exercício
       </button>
 
-      <!-- Botão Concluir Treino -->
-      <div id="finish-workout-container" class="pt-2 pb-4 hidden">
+      <!-- Bloco de Data e Botão Concluir Treino -->
+      <div id="finish-workout-container" class="pt-2 pb-4 space-y-3 hidden">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex items-center justify-between">
+          <label for="session-date-input" class="text-xs font-bold text-slate-600 uppercase tracking-wide">Data do Treino</label>
+          <input id="session-date-input" type="date" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-sm focus:outline-none focus:border-blue-600" />
+        </div>
+
         <button onclick="finishWorkoutSession()" class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 active:scale-[0.98] transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-          Concluir Treino e Salvar Histórico
+          Concluir Treino e Salvar no Histórico
         </button>
       </div>
     </section>
 
-    <!-- ==================== ABA 2: CARDIO ==================== -->
+    <!-- ==================== ABA 2: HISTÓRICO POR DATA ==================== -->
+    <section id="tab-historico" class="hidden space-y-4">
+      <!-- Filtro por Mês -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3">
+        <label for="history-month-filter" class="text-xs font-bold text-slate-500 uppercase shrink-0">Filtrar período</label>
+        <select id="history-month-filter" onchange="renderWorkoutHistory()" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-semibold text-sm focus:outline-none focus:border-blue-600">
+          <option value="all">Todos os treinos</option>
+        </select>
+      </div>
+
+      <!-- Resumo de Treinos no Período -->
+      <div id="history-summary-bar" class="flex items-center justify-between px-1 text-xs font-semibold text-slate-500">
+        <span id="history-count-label">0 treinos registrados</span>
+      </div>
+
+      <!-- Lista Detalhada de Treinos por Data -->
+      <div id="workout-history-list" class="space-y-3.5">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: CARDIO ==================== -->
     <section id="tab-cardio" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
         <h2 class="text-base font-bold text-slate-900">Registrar Cardio de Hoje</h2>
@@ -151,7 +177,7 @@
       </div>
     </section>
 
-    <!-- ==================== ABA 3: EVOLUÇÃO ==================== -->
+    <!-- ==================== ABA 4: EVOLUÇÃO ==================== -->
     <section id="tab-evolucao" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
         <div>
@@ -182,17 +208,9 @@
           </div>
         </div>
       </div>
-
-      <!-- Histórico Geral de Treinos Concluídos -->
-      <div class="space-y-2.5">
-        <h3 class="text-sm font-bold text-slate-700 px-1">Últimos Treinos Concluídos</h3>
-        <div id="workout-history-list" class="space-y-2">
-          <!-- Renderizado via JS -->
-        </div>
-      </div>
     </section>
 
-    <!-- ==================== ABA 4: AJUSTES / BACKUP ==================== -->
+    <!-- ==================== ABA 5: AJUSTES / BACKUP ==================== -->
     <section id="tab-ajustes" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
         <div>
@@ -284,27 +302,32 @@
     Salvo!
   </div>
 
-  <!-- NAVEGAÇÃO INFERIOR FIXA -->
+  <!-- NAVEGAÇÃO INFERIOR FIXA (5 ABAS) -->
   <nav class="bottom-nav fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200">
-    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+    <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
       <button onclick="switchTab('treinar')" id="nav-treinar" class="nav-btn flex flex-col items-center justify-center gap-1 text-blue-600">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M5 8v4m14-4v4M7 10h10M9 6v8m6-8v8"/></svg>
-        <span class="text-[11px] font-semibold">Treinar</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M5 8v4m14-4v4M7 10h10M9 6v8m6-8v8"/></svg>
+        <span class="text-[10px] font-semibold">Treinar</span>
+      </button>
+
+      <button onclick="switchTab('historico')" id="nav-historico" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-semibold">Histórico</span>
       </button>
 
       <button onclick="switchTab('cardio')" id="nav-cardio" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-        <span class="text-[11px] font-semibold">Cardio</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        <span class="text-[10px] font-semibold">Cardio</span>
       </button>
 
       <button onclick="switchTab('evolucao')" id="nav-evolucao" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
-        <span class="text-[11px] font-semibold">Evolução</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+        <span class="text-[10px] font-semibold">Evolução</span>
       </button>
 
       <button onclick="switchTab('ajustes')" id="nav-ajustes" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span class="text-[11px] font-semibold">Ajustes</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-semibold">Ajustes</span>
       </button>
     </div>
   </nav>
@@ -333,6 +356,13 @@
     let editingSplitId = null;
     let chartInstance = null;
 
+    function getTodayLocalDateStr() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60 * 1000);
+      return local.toISOString().slice(0, 10);
+    }
+
     function init() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -355,6 +385,9 @@
         appState.selectedSplitId = 'seg';
       }
 
+      const dateInput = document.getElementById('session-date-input');
+      if (dateInput) dateInput.value = getTodayLocalDateStr();
+
       renderDaysSelector();
       renderCurrentWorkout();
       renderCardioHistory();
@@ -373,7 +406,7 @@
 
     // ==================== NAVEGAÇÃO ENTRE ABAS ====================
     function switchTab(tabName) {
-      ['treinar', 'cardio', 'evolucao', 'ajustes'].forEach(t => {
+      ['treinar', 'historico', 'cardio', 'evolucao', 'ajustes'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
         const btn = document.getElementById(`nav-${t}`);
         btn.classList.remove('text-blue-600');
@@ -387,17 +420,20 @@
 
       const titles = {
         treinar: ['Treinar', 'Sua planilha semanal'],
+        historico: ['Histórico', 'Treinos concluídos por data'],
         cardio: ['Cardio', 'Registro diário de aeróbico'],
-        evolucao: ['Evolução', 'Progressão de carga e histórico'],
+        evolucao: ['Evolução', 'Progressão de carga'],
         ajustes: ['Ajustes', 'Backup e segurança dos dados']
       };
       document.getElementById('header-title').textContent = titles[tabName][0];
       document.getElementById('header-subtitle').textContent = titles[tabName][1];
 
-      if (tabName === 'evolucao') {
+      if (tabName === 'historico') {
+        populateHistoryMonthFilter();
+        renderWorkoutHistory();
+      } else if (tabName === 'evolucao') {
         populateChartExercises();
         renderProgressChart();
-        renderWorkoutHistory();
       } else if (tabName === 'cardio') {
         renderCardioHistory();
       }
@@ -508,7 +544,6 @@
           if (!isNaN(w) && w > maxW) maxW = w;
         });
       }
-      // Fallback para sessões antigas que tinham ex.weight único
       if (maxW === 0 && ex.weight) {
         const legacyW = Number(ex.weight);
         if (!isNaN(legacyW) && legacyW > 0) maxW = legacyW;
@@ -517,10 +552,15 @@
     }
 
     // ==================== GESTÃO DE EXERCÍCIOS E SÉRIES ====================
+    function getSortedHistoryAsc() {
+      return [...appState.workoutHistory].sort((a, b) => new Date(a.date) - new Date(b.date));
+    }
+
     function getLastPerformance(exerciseName) {
       const normalized = exerciseName.trim().toLowerCase();
-      for (let i = appState.workoutHistory.length - 1; i >= 0; i--) {
-        const session = appState.workoutHistory[i];
+      const sorted = getSortedHistoryAsc();
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        const session = sorted[i];
         const found = session.exercises.find(e => e.name.trim().toLowerCase() === normalized);
         if (found && (found.weight || found.sets.some(s => s.weight || s.reps || s.rest))) {
           const validSets = found.sets
@@ -580,7 +620,6 @@
             { weight: '', reps: '', rir: '', rest: '' }
           ];
         } else {
-          // Migra carga única antiga para as séries caso ainda exista
           ex.sets.forEach(s => {
             if (s.weight === undefined) s.weight = ex.weight || '';
           });
@@ -762,13 +801,18 @@
         return;
       }
 
-      if (!confirm(`Concluir o treino "${split.name}" e salvar no histórico de evolução?`)) {
+      const selectedDateVal = document.getElementById('session-date-input').value || getTodayLocalDateStr();
+      const [year, month, day] = selectedDateVal.split('-').map(Number);
+      const sessionDate = new Date(year, month - 1, day, 12, 0, 0);
+      const formattedConfirmDate = sessionDate.toLocaleDateString('pt-BR');
+
+      if (!confirm(`Concluir o treino "${split.name}" na data ${formattedConfirmDate} e salvar no Histórico?`)) {
         return;
       }
 
       const sessionSnapshot = {
         id: 'hist_' + Date.now(),
-        date: new Date().toISOString(),
+        date: sessionDate.toISOString(),
         splitDay: split.day,
         splitName: split.name,
         exercises: JSON.parse(JSON.stringify(split.exercises))
@@ -778,7 +822,138 @@
       appState.workoutHistory.push(sessionSnapshot);
       saveState();
       renderCurrentWorkout();
-      showToast('Treino salvo no histórico!');
+      showToast('Treino salvo no Histórico!');
+    }
+
+    // ==================== ABA HISTÓRICO DETALHADO POR DATA ====================
+    function populateHistoryMonthFilter() {
+      const select = document.getElementById('history-month-filter');
+      const currentVal = select.value;
+
+      const monthsMap = new Map();
+      const sortedDesc = [...appState.workoutHistory].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      sortedDesc.forEach(session => {
+        const d = new Date(session.date);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        const capitalizedLabel = label.charAt(0).toUpperCase() + label.slice(1);
+        if (!monthsMap.has(key)) {
+          monthsMap.set(key, capitalizedLabel);
+        }
+      });
+
+      let optionsHtml = `<option value="all">Todos os treinos (${appState.workoutHistory.length})</option>`;
+      monthsMap.forEach((label, key) => {
+        optionsHtml += `<option value="${key}">${label}</option>`;
+      });
+
+      select.innerHTML = optionsHtml;
+      if (currentVal === 'all' || monthsMap.has(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function renderWorkoutHistory() {
+      const container = document.getElementById('workout-history-list');
+      const countLabel = document.getElementById('history-count-label');
+      const filterVal = document.getElementById('history-month-filter').value || 'all';
+
+      let filtered = [...appState.workoutHistory].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      if (filterVal !== 'all') {
+        filtered = filtered.filter(session => {
+          const d = new Date(session.date);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          return key === filterVal;
+        });
+      }
+
+      countLabel.textContent = filtered.length === 1
+        ? '1 treino registrado'
+        : `${filtered.length} treinos registrados`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 bg-white rounded-2xl border border-slate-200/70">
+            <p class="text-slate-500 text-sm font-medium">Nenhum treino salvo ainda.</p>
+            <p class="text-slate-400 text-xs mt-1">Ao finalizar uma sessão na aba Treinar, ela aparecerá aqui organizada por data.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(session => {
+        const d = new Date(session.date);
+        const weekday = d.toLocaleDateString('pt-BR', { weekday: 'long' });
+        const weekdayCap = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+        const dateFull = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+        const exercisesHtml = session.exercises.map(ex => {
+          const validSets = (ex.sets || [])
+            .map((s, idx) => ({ ...s, num: idx + 1 }))
+            .filter(s => s.weight || s.reps || s.rir || s.rest || ex.weight);
+
+          const setsBadges = validSets.map(s => {
+            const w = s.weight || ex.weight;
+            let mainText = '';
+            if (w && s.reps) mainText = `${w}kg × ${s.reps}`;
+            else if (w) mainText = `${w}kg`;
+            else if (s.reps) mainText = `${s.reps} reps`;
+            else mainText = '-';
+
+            const subParts = [];
+            if (s.rir !== '' && s.rir !== null && s.rir !== undefined) subParts.push(`RIR ${s.rir}`);
+            if (s.rest) subParts.push(s.rest);
+
+            return `
+              <span class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg text-[11px] text-slate-700">
+                <strong class="text-blue-600">S${s.num}:</strong>
+                <span class="font-semibold">${escapeHtml(mainText)}</span>
+                ${subParts.length > 0 ? `<span class="text-slate-400">(${escapeHtml(subParts.join(' • '))})</span>` : ''}
+              </span>
+            `;
+          }).join('');
+
+          return `
+            <div class="bg-slate-50/90 p-3 rounded-xl border border-slate-200/60 space-y-2">
+              <div class="font-bold text-slate-800 text-xs">${escapeHtml(ex.name)}</div>
+              ${setsBadges ? `<div class="flex flex-wrap gap-1.5">${setsBadges}</div>` : `<p class="text-[11px] text-slate-400">Sem séries preenchidas</p>`}
+              ${ex.notes ? `<p class="text-[11px] text-slate-500 italic bg-white/70 px-2 py-1 rounded-md border border-slate-100">📝 ${escapeHtml(ex.notes)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">${dateFull}</span>
+                  <span class="text-xs font-medium text-slate-400">${weekdayCap}</span>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base mt-1.5">${escapeHtml(session.splitName)}</h3>
+              </div>
+              <button onclick="deleteWorkoutHistory('${session.id}')" class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg active:bg-slate-100 shrink-0" title="Excluir registro">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+            <div class="space-y-2">
+              ${exercisesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteWorkoutHistory(id) {
+      if (confirm('Excluir este treino salvo do histórico?')) {
+        appState.workoutHistory = appState.workoutHistory.filter(w => w.id !== id);
+        saveState();
+        populateHistoryMonthFilter();
+        renderWorkoutHistory();
+        showToast('Registro excluído');
+      }
     }
 
     // ==================== MÓDULO DE CARDIO ====================
@@ -895,7 +1070,8 @@
       }
 
       const points = [];
-      appState.workoutHistory.forEach(session => {
+      const sorted = getSortedHistoryAsc();
+      sorted.forEach(session => {
         const match = session.exercises.find(e => e.name.trim().toLowerCase() === selectedName.toLowerCase());
         if (match) {
           const maxWeight = getMaxExerciseWeight(match);
@@ -958,47 +1134,6 @@
           }
         }
       });
-    }
-
-    function renderWorkoutHistory() {
-      const container = document.getElementById('workout-history-list');
-      if (appState.workoutHistory.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 bg-white rounded-2xl border border-slate-200/70">Nenhum treino concluído ainda.</p>`;
-        return;
-      }
-
-      const reversed = [...appState.workoutHistory].reverse().slice(0, 15);
-      container.innerHTML = reversed.map(session => {
-        const dateStr = new Date(session.date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
-        const summary = session.exercises.map(e => {
-          const maxW = getMaxExerciseWeight(e);
-          return `${e.name} (${maxW > 0 ? 'máx ' + maxW + 'kg' : '-'})`;
-        }).join(', ');
-        return `
-          <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-900 text-sm">${escapeHtml(session.splitName)}</span>
-                <span class="text-[11px] text-slate-400 font-medium">${dateStr}</span>
-              </div>
-              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(summary)}</p>
-            </div>
-            <button onclick="deleteWorkoutHistory('${session.id}')" class="p-1.5 text-slate-400 hover:text-red-600 shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function deleteWorkoutHistory(id) {
-      if (confirm('Excluir este registro do histórico?')) {
-        appState.workoutHistory = appState.workoutHistory.filter(w => w.id !== id);
-        saveState();
-        populateChartExercises();
-        renderProgressChart();
-        renderWorkoutHistory();
-      }
     }
 
     // ==================== BACKUP E RESTAURAÇÃO ====================
@@ -1078,4 +1213,3 @@
   </script>
 </body>
 </html>
-
