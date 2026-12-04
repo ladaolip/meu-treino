@@ -80,6 +80,9 @@
           <h2 id="current-workout-name" class="text-lg font-bold text-slate-900 leading-tight">Quadríceps e Posterior</h2>
         </div>
         <div class="flex gap-1">
+          <button onclick="clearCurrentWorkoutFields()" class="p-2 text-slate-400 hover:text-amber-600 rounded-lg active:bg-slate-100" title="Zerar cargas e repetições deste dia">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
           <button onclick="editCurrentSplit()" class="p-2 text-slate-400 hover:text-blue-600 rounded-lg active:bg-slate-100" title="Editar nome do treino">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
           </button>
@@ -109,7 +112,7 @@
 
         <button onclick="finishWorkoutSession()" class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 active:scale-[0.98] transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-          Concluir Treino e Salvar no Histórico
+          Concluir Treino e Zerar Ficha
         </button>
       </div>
     </section>
@@ -401,7 +404,7 @@
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.classList.remove('opacity-0');
-      setTimeout(() => toast.classList.add('opacity-0'), 2200);
+      setTimeout(() => toast.classList.add('opacity-0'), 2400);
     }
 
     // ==================== NAVEGAÇÃO ENTRE ABAS ====================
@@ -532,6 +535,32 @@
         renderDaysSelector();
         renderCurrentWorkout();
         showToast('Divisão excluída');
+      }
+    }
+
+    // ==================== LIMPAR / ZERAR CAMPOS DO DIA ====================
+    function resetSplitSetsData(split) {
+      if (!split || !split.exercises) return;
+      split.exercises.forEach(ex => {
+        delete ex.weight;
+        ex.sets = [
+          { weight: '', reps: '', rir: '', rest: '' },
+          { weight: '', reps: '', rir: '', rest: '' },
+          { weight: '', reps: '', rir: '', rest: '' },
+          { weight: '', reps: '', rir: '', rest: '' }
+        ];
+      });
+    }
+
+    function clearCurrentWorkoutFields() {
+      const split = getCurrentSplit();
+      if (!split || split.exercises.length === 0) return;
+
+      if (confirm(`Zerar todas as cargas, repetições, RIR e descansos da ficha "${split.name}" para iniciar um novo treino? (Os nomes dos exercícios serão mantidos)`)) {
+        resetSplitSetsData(split);
+        saveState();
+        renderCurrentWorkout();
+        showToast('Ficha zerada para novo treino!');
       }
     }
 
@@ -806,7 +835,7 @@
       const sessionDate = new Date(year, month - 1, day, 12, 0, 0);
       const formattedConfirmDate = sessionDate.toLocaleDateString('pt-BR');
 
-      if (!confirm(`Concluir o treino "${split.name}" na data ${formattedConfirmDate} e salvar no Histórico?`)) {
+      if (!confirm(`Concluir o treino "${split.name}" (${formattedConfirmDate}), enviar para o Histórico e zerar os campos para o próximo treino?`)) {
         return;
       }
 
@@ -820,9 +849,17 @@
 
       sessionSnapshot.exercises.forEach(ex => registerKnownExercise(ex.name));
       appState.workoutHistory.push(sessionSnapshot);
+
+      // Zera automaticamente as séries para o próximo treino mantendo os exercícios
+      resetSplitSetsData(split);
+
+      // Volta a data para hoje
+      const dateInput = document.getElementById('session-date-input');
+      if (dateInput) dateInput.value = getTodayLocalDateStr();
+
       saveState();
       renderCurrentWorkout();
-      showToast('Treino salvo no Histórico!');
+      showToast('Treino salvo no Histórico e ficha zerada!');
     }
 
     // ==================== ABA HISTÓRICO DETALHADO POR DATA ====================
